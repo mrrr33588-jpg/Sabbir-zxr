@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="bn"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>নামাজের সময়</title>
+<meta name="claude:search" content="বাংলাদেশের ৬৪ জেলার নামাজের সময়সূচি, পরের ওয়াক্তের কাউন্টডাউন, সাহরি ও ইফতারের সময়, হিজরি তারিখ, নামাজ ও হজের নিয়ম, দোয়া এবং যাকাত হিসাব। A Bengali prayer times (salah, namaz) app for Bangladesh districts with a countdown.">
+<link href="https://fonts.googleapis.com/css2?family=Amiri&family=Hind+Siliguri:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f6f4;--card:#fff;--ink:#12251f;--mute:#5d7068;--line:#dbe4df;--hero:#0e4a3c;--heroink:#f4fbf7;--gold:#e5b450;--on:#e3f1ea}
+@media (prefers-color-scheme:dark){:root{--bg:#0b1613;--card:#12221d;--ink:#e8f2ed;--mute:#93a89f;--line:#22362f;--hero:#10392f;--on:#1b3a30}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Hind Siliguri',system-ui,sans-serif}
+main{max-width:440px;margin:0 auto;padding:16px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body><main>
+<style>
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+h1{font-size:22px;margin:0}
+select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+#date{color:var(--mute);margin:0 0 12px}
+</style>
+<style>
+[hidden]{display:none!important}
+main{padding-bottom:90px}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+nav button{flex:1;max-width:110px;border:0;background:none;color:var(--mute);font:inherit;font-weight:500;padding:8px;border-radius:12px}
+nav button[aria-selected=true]{background:var(--on);color:var(--ink);font-weight:700}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin:0 0 12px}
+.card h2{font-size:17px;margin:0 0 8px}
+.card label{margin:8px 0}
+.btn{font:inherit;font-weight:700;border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--card);color:var(--ink)}
+.btn.main{background:var(--hero);color:var(--heroink);width:100%}
+input[type=checkbox]{width:22px;height:22px;accent-color:#1d7a62}
+input[type=file]{max-width:100%;font:inherit;font-size:14px}
+.note{font-size:14px;color:var(--mute)}
+table{width:100%;border-collapse:collapse;font-size:13px;text-align:center;font-variant-numeric:tabular-nums}
+th,td{padding:6px 2px;border-bottom:1px solid var(--line)}
+tr.on{background:var(--on);font-weight:700}
+#compass{display:block;margin:8px auto;width:180px}
+#tas{display:block;width:170px;height:170px;border-radius:50%;margin:8px auto;font-size:52px}
+</style>
+<header><h1>নামাজের সময়</h1><select id="dist" aria-label="জেলা"></select></header>
+<p id="date"></p>
+<style>
+#hijri{margin:-10px 0 12px;font-weight:700}
+details{background:var(--card);border:1px solid var(--line);border-radius:14px;margin:0 0 8px;padding:0 14px}
+summary{font-weight:700;padding:13px 0;cursor:pointer}
+details p,details ol,details ul.t{margin:0 0 12px}
+details ol,details ul.t{padding-left:22px;background:none;border:0;border-radius:0}
+details ul.t li{display:list-item;padding:2px 0;border-radius:0}
+.ar{direction:rtl;font-size:22px;line-height:2.1;font-family:'Amiri','Noto Naskh Arabic',serif;text-align:right}
+.dua{border-top:1px solid var(--line);padding:8px 0}
+h3{font-size:19px;margin:18px 0 8px}
+.row{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)}
+input[type=number]{width:140px;font:inherit;padding:6px 8px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+</style>
+<div id="hijri"></div>
+<div id="v-today">
+<style>
+.hero{background:var(--hero);color:var(--heroink);border-radius:20px;padding:20px;text-align:center}
+.hero small{opacity:.8;font-size:15px}
+#next{font-size:20px;font-weight:500}
+#count{font-size:46px;font-weight:700;color:var(--gold);font-variant-numeric:tabular-nums;line-height:1.25}
+.bar{height:6px;background:#ffffff26;border-radius:9px;overflow:hidden;margin-top:10px}
+#fill{display:block;height:100%;width:0;background:var(--gold)}
+</style>
+<section class="hero" aria-live="off"><small id="now"></small><div id="next"></div><div id="count"></div><small>বাকি</small><div class="bar"><span id="fill"></span></div></section>
+<style>
+ul{list-style:none;margin:14px 0;padding:6px;background:var(--card);border:1px solid var(--line);border-radius:18px}
+li{display:flex;justify-content:space-between;padding:11px 14px;border-radius:12px}
+li b{font-variant-numeric:tabular-nums}
+li.on{background:var(--on);box-shadow:inset 4px 0 0 var(--gold);font-weight:700}
+li.sun{color:var(--mute);font-size:15px}
+.fast{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fast div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px}
+.fast b{display:block;font-size:20px}
+label{display:flex;justify-content:space-between;align-items:center;margin:14px 0;gap:10px}
+footer{font-size:13px;color:var(--mute)}
+</style>
+<ul id="list"></ul>
+<div class="card"><h2>নামাজের নিষিদ্ধ সময় (আনুমানিক)</h2><div id="forbid"></div></div>
+<div class="card"><h2>সামনের বিশেষ দিন</h2><div id="soon"></div></div>
+<div class="fast"><div>সাহরির শেষ সময়<b id="sehri"></b></div><div>ইফতার<b id="iftar"></b></div></div>
+</div>
+<div id="v-month" hidden><div class="card"><h2 id="mtitle"></h2><table id="month"></table></div>
+<div class="card"><h2>বিশেষ দিন (সম্ভাব্য)</h2><div id="events"></div><p class="note">চাঁদ দেখার ওপর তারিখ এক-দুই দিন বদলাতে পারে। রাতের আমল (শবে মেরাজ, শবে বরাত, শবে কদর) দেখানো তারিখের আগের সন্ধ্যা থেকে শুরু।</p></div>
+<div class="card"><h2>১২টি হিজরি মাস</h2><div id="months"></div></div>
+<label>হিজরি তারিখ সমন্বয়<select id="adj"><option value="-2">সৌদির ২ দিন পরে</option><option value="-1" selected>সৌদির ১ দিন পরে (বাংলাদেশ)</option><option value="0">সৌদির সাথে</option></select></label></div>
+<div id="v-azan" hidden>
+<div class="card"><button class="btn main" id="arm">আযান চালু করুন</button><p class="note" id="astat" role="status">আযান এখন বন্ধ।</p></div>
+<div class="card"><h2>কোন ওয়াক্তে আযান</h2><div id="which"></div></div>
+<div class="card"><h2>আযানের অডিও</h2><p class="note">আপনার ফোনে থাকা আযানের অডিও ফাইল বেছে নিন। ফাইল না দিলে শুধু একটি সংকেত-ধ্বনি বাজবে।</p>
+<label for="f1">সাধারণ আযান</label><input type="file" id="f1" accept="audio/*"><label for="f2">ফজরের আযান</label><input type="file" id="f2" accept="audio/*">
+<p><button class="btn" id="test">বাজিয়ে দেখুন</button> <button class="btn" id="stop">থামান</button></p></div>
+<p class="note">অ্যাপটি খোলা ও ফোনের স্ক্রিন চালু থাকলেই কেবল আযান বাজবে। বন্ধ থাকলে বাজবে না।</p>
+</div>
+<div id="v-learn" hidden></div>
+<div id="v-quran" hidden>
+<style>
+nav button{padding:8px 2px;font-size:14px}
+a.ext{display:block;padding:11px 0;border-bottom:1px solid var(--line);color:var(--ink);font-weight:700}
+.pbar{display:flex;gap:6px;align-items:center;justify-content:space-between;margin:8px 0}
+.pbar input{width:80px!important}
+#pwrap{overflow:auto;background:#fff;border-radius:12px}
+#page{display:block}
+</style>
+<div id="suras"></div>
+<div class="card"><h2>কুরআন শরীফ (PDF)</h2><p class="note">আপনার ফোনে ডাউনলোড করা কুরআনের PDF বেছে নিন। অ্যাপ সেটি এই ফোনে মনে রাখার চেষ্টা করবে, সাথে শেষ পড়া পৃষ্ঠাও।</p><input type="file" id="pdf" accept="application/pdf" aria-label="কুরআনের PDF"><p class="note" id="pstat" role="status"></p></div>
+<div id="reader" hidden><div class="pbar"><button class="btn" id="prev">আগের</button><span><input type="number" id="pno" min="1" aria-label="পৃষ্ঠা"> / <span id="ptot"></span></span><button class="btn" id="nxt">পরের</button></div><div class="pbar"><button class="btn" id="zoomout">ছোট করুন</button><button class="btn" id="zoomin">বড় করুন</button></div><div id="pwrap"><canvas id="page"></canvas></div></div>
+<div class="card"><h2>অনলাইনে পড়ুন ও ডাউনলোড</h2>
+<a class="ext" href="https://quran.com/bn" target="_blank" rel="noopener">Quran.com — আরবি, বাংলা অনুবাদ ও তিলাওয়াত</a>
+<a class="ext" href="https://quranenc.com/bn" target="_blank" rel="noopener">QuranEnc — বাংলা অনুবাদ ও তাফসীর</a>
+<a class="ext" href="https://surahquran.com/quran-bn.html" target="_blank" rel="noopener">SurahQuran — বাংলা, PDF ও অডিও</a></div>
+</div>
+<div id="v-more" hidden>
+<div class="card"><h2>যাকাত হিসাব</h2><label>টাকা ও সঞ্চয়<input type="number" id="z1" min="0" inputmode="numeric"></label><label>সোনা-রূপার বাজারমূল্য<input type="number" id="z2" min="0" inputmode="numeric"></label><label>ব্যবসার পণ্য ও পাওনা<input type="number" id="z3" min="0" inputmode="numeric"></label><label>পরিশোধযোগ্য ঋণ<input type="number" id="z4" min="0" inputmode="numeric"></label><label>রূপার দাম (প্রতি গ্রাম)<input type="number" id="z5" min="0" inputmode="decimal"></label><p id="zout" role="status"><b>রূপার আজকের দাম লিখলে হিসাব দেখা যাবে।</b></p><p class="note">নিসাব: ৫২.৫ তোলা (৬১২.৩৬ গ্রাম) রূপার মূল্য, এক চান্দ্র বছর পূর্ণ হলে ২.৫%। শুধু সোনা থাকলে নিসাব ৭.৫ তোলা। জটিল ক্ষেত্রে আলেমের পরামর্শ নিন।</p></div>
+<div class="card"><h2>কিবলার দিক</h2><svg id="compass" viewBox="0 0 200 200" role="img" aria-label="কিবলার দিক"><circle cx="100" cy="100" r="90" fill="none" stroke="currentColor" opacity=".25" stroke-width="4"/><text x="100" y="30" text-anchor="middle" fill="currentColor" font-size="18">উ</text><g id="needle"><path d="M100 38L111 105H89Z" fill="#e5b450"/><circle cx="100" cy="100" r="8" fill="#1d7a62"/></g></svg><p class="note" id="qtext"></p></div>
+<div class="card" style="text-align:center"><h2>তাসবিহ</h2><button class="btn" id="tas">০</button><button class="btn" id="reset">শূন্য করুন</button></div>
+<label>আসরের হিসাব<select id="asr"><option value="2">হানাফি</option><option value="1">শাফেয়ি / অন্যান্য</option></select></label>
+<footer>হিসাব পদ্ধতি: করাচি (ফজর ও এশা ১৮°)। সময়গুলো জ্যোতির্বিদ্যার হিসাবে বের করা, তাই স্থানীয় মসজিদ বা ইসলামিক ফাউন্ডেশনের সময়সূচির সাথে কয়েক মিনিট পার্থক্য হতে পারে। সতর্কতার জন্য সাহরি কয়েক মিনিট আগে শেষ করুন এবং আজান শুনে ইফতার করুন।</footer>
+</div>
+<nav role="tablist"><button data-v="today" aria-selected="true">আজ</button><button data-v="month">ক্যালেন্ডার</button><button data-v="azan">আযান</button><button data-v="quran">কুরআন</button><button data-v="learn">শিক্ষা</button><button data-v="more">আরও</button></nav>
+</main>
+<script>
+const D="ঢাকা,23.81,90.41|ফরিদপুর,23.61,89.84|গাজীপুর,24.00,90.42|গোপালগঞ্জ,23.01,89.83|কিশোরগঞ্জ,24.44,90.78|মাদারীপুর,23.17,90.19|মানিকগঞ্জ,23.86,90.00|মুন্সিগঞ্জ,23.54,90.53|নারায়ণগঞ্জ,23.62,90.50|নরসিংদী,23.92,90.72|রাজবাড়ী,23.76,89.64|শরীয়তপুর,23.21,90.35|টাঙ্গাইল,24.25,89.92|চট্টগ্রাম,22.36,91.78|বান্দরবান,22.20,92.22|ব্রাহ্মণবাড়িয়া,23.96,91.11|চাঁদপুর,23.23,90.67|কুমিল্লা,23.46,91.18|কক্সবাজার,21.43,92.01|ফেনী,23.02,91.40|খাগড়াছড়ি,23.12,91.98|লক্ষ্মীপুর,22.94,90.83|নোয়াখালী,22.87,91.10|রাঙামাটি,22.65,92.18|রাজশাহী,24.37,88.60|বগুড়া,24.85,89.37|জয়পুরহাট,25.10,89.02|নওগাঁ,24.80,88.94|নাটোর,24.41,89.00|চাঁপাইনবাবগঞ্জ,24.60,88.27|পাবনা,24.00,89.24|সিরাজগঞ্জ,24.45,89.70|খুলনা,22.85,89.54|বাগেরহাট,22.66,89.79|চুয়াডাঙ্গা,23.64,88.84|যশোর,23.17,89.21|ঝিনাইদহ,23.54,89.17|কুষ্টিয়া,23.90,89.12|মাগুরা,23.49,89.42|মেহেরপুর,23.76,88.63|নড়াইল,23.17,89.51|সাতক্ষীরা,22.72,89.07|বরিশাল,22.70,90.37|বরগুনা,22.16,90.13|ভোলা,22.69,90.65|ঝালকাঠি,22.64,90.20|পটুয়াখালী,22.36,90.33|পিরোজপুর,22.58,89.97|সিলেট,24.89,91.87|হবিগঞ্জ,24.37,91.42|মৌলভীবাজার,24.48,91.78|সুনামগঞ্জ,25.07,91.40|রংপুর,25.74,89.28|দিনাজপুর,25.63,88.64|গাইবান্ধা,25.33,89.54|কুড়িগ্রাম,25.81,89.64|লালমনিরহাট,25.92,89.45|নীলফামারী,25.93,88.86|পঞ্চগড়,26.33,88.55|ঠাকুরগাঁও,26.03,88.46|ময়মনসিংহ,24.75,90.41|জামালপুর,24.92,89.94|নেত্রকোনা,24.87,90.73|শেরপুর,25.02,90.01".split("|").map(s=>{const[n,a,o]=s.split(",");return{n,lat:+a,lon:+o}});
+const R=Math.PI/180;
+// minutes after local (UTC+6) midnight
+function times(y,m,d,lat,lon,sh){
+  const n=Date.UTC(y,m,d,6)/864e5+2440587.5-2451545;
+  const g=(357.529+.98560028*n)*R,q=280.459+.98564736*n;
+  const L=(q+1.915*Math.sin(g)+.02*Math.sin(2*g))*R,e=(23.439-36e-8*n)*R;
+  const ra=Math.atan2(Math.cos(e)*Math.sin(L),Math.cos(L))/R/15;
+  const dec=Math.asin(Math.sin(e)*Math.sin(L));
+  let eq=(q/15-ra)%24;if(eq>12)eq-=24;if(eq<-12)eq+=24;
+  const noon=12+6-lon/15-eq,p=lat*R;
+  const H=alt=>Math.acos((Math.sin(alt)-Math.sin(p)*Math.sin(dec))/(Math.cos(p)*Math.cos(dec)))/R/15;
+  const asr=Math.atan(1/(sh+Math.tan(Math.abs(p-dec))));
+  const t={fajr:noon-H(-18*R),rise:noon-H(-.833*R),dhuhr:noon,asr:noon+H(asr),maghrib:noon+H(-.833*R),isha:noon+H(-18*R)};
+  for(const k in t)t[k]*=60;
+  t.fajr=Math.floor(t.fajr);t.maghrib=Math.ceil(t.maghrib);
+  for(const k of["rise","dhuhr","asr","isha"])t[k]=Math.round(t[k]);
+  return t;
+}
+const bn=s=>String(s).replace(/\d/g,c=>"০১২৩৪৫৬৭৮৯"[c]);
+const pad=x=>String(x).padStart(2,"0");
+const fmt=m=>bn(((Math.floor(m/60)+11)%12+1)+":"+pad(m%60));
+const part=m=>m<360?"ভোর":m<690?"সকাল":m<900?"দুপুর":m<1020?"বিকাল":m<1170?"সন্ধ্যা":"রাত";
+const show=m=>part(m)+" "+fmt(m);
+if(typeof document!=="undefined"){
+const $=id=>document.getElementById(id);
+D.map((x,i)=>[x.n,i]).sort((a,b)=>a[0].localeCompare(b[0],"bn")).forEach(([n,i])=>$("dist").add(new Option(n,i)));
+try{const d=D.findIndex(x=>x.n===localStorage.getItem("dist"));$("dist").value=d<0?0:d;if(localStorage.getItem("asr")==="1")$("asr").value="1"}catch(e){$("dist").value=0}
+const names={fajr:"ফজর",rise:"সূর্যোদয়",dhuhr:"যোহর",asr:"আসর",maghrib:"মাগরিব",isha:"এশা"};
+
+// tabs
+let drawn="";
+function month(){
+  const now=new Date(Date.now()+6*36e5),y=now.getUTCFullYear(),mo=now.getUTCMonth(),x=D[$("dist").value];
+  $("mtitle").textContent=new Intl.DateTimeFormat("bn-BD",{month:"long",year:"numeric",timeZone:"UTC"}).format(now)+" · "+x.n;
+  let h="<tr><th>তারিখ</th><th>ফজর</th><th>সূর্যোদয়</th><th>যোহর</th><th>আসর</th><th>মাগরিব</th><th>এশা</th></tr>";
+  for(let d=1;d<=new Date(Date.UTC(y,mo+1,0)).getUTCDate();d++){const t=times(y,mo,d,x.lat,x.lon,+$("asr").value);
+    h+=`<tr class="${d===now.getUTCDate()?"on":""}"><td>${bn(d)}</td>${Object.keys(names).map(k=>"<td>"+fmt(t[k])+"</td>").join("")}</tr>`}
+  $("month").innerHTML=h;
+}
+function qibla(){
+  const x=D[$("dist").value],p=x.lat*R,k=21.4225*R,dl=(39.8262-x.lon)*R;
+  const b=(Math.atan2(Math.sin(dl),Math.cos(p)*Math.tan(k)-Math.sin(p)*Math.cos(dl))/R+360)%360;
+  $("needle").setAttribute("transform",`rotate(${b} 100 100)`);
+  $("qtext").textContent=`${x.n} থেকে কিবলা: উত্তর থেকে ঘড়ির কাঁটার দিকে ${bn(Math.round(b))}° (প্রায় পশ্চিম)। ফোনের কম্পাস দিয়ে উত্তর দিক বের করে মিলিয়ে নিন।`;
+}
+for(const b of document.querySelectorAll("nav button"))b.onclick=()=>{
+  for(const o of document.querySelectorAll("nav button")){o.setAttribute("aria-selected",o===b);$("v-"+o.dataset.v).hidden=o!==b}
+  if(b.dataset.v==="month")month(); window.scrollTo(0,0);
+};
+// azan
+const five=["fajr","dhuhr","asr","maghrib","isha"],player=new Audio(),urls={};
+let armed=false,last=null,on={};
+try{on=JSON.parse(localStorage.getItem("azanOn"))||{}}catch(e){}
+for(const k of five){const l=document.createElement("label");l.innerHTML=`<span>${names[k]}</span><input type="checkbox">`;const c=l.lastChild;c.checked=on[k]!==false;c.onchange=()=>{on[k]=c.checked;try{localStorage.setItem("azanOn",JSON.stringify(on))}catch(e){}};$("which").append(l)}
+function tone(){ // short chime as a WAV
+  const r=8000,n=r*3,b=new DataView(new ArrayBuffer(44+n*2)),w=(o,t)=>[...t].forEach((c,i)=>b.setUint8(o+i,c.charCodeAt(0)));
+  w(0,"RIFF");b.setUint32(4,36+n*2,true);w(8,"WAVEfmt ");b.setUint32(16,16,true);b.setUint16(20,1,true);b.setUint16(22,1,true);b.setUint32(24,r,true);b.setUint32(28,r*2,true);b.setUint16(32,2,true);b.setUint16(34,16,true);w(36,"data");b.setUint32(40,n*2,true);
+  for(let i=0;i<n;i++){const s=i/r;b.setInt16(44+i*2,Math.sin(2*Math.PI*[523,659,784][Math.floor(s)]*s)*Math.exp(-3*(s%1))*20000,true)}
+  return URL.createObjectURL(new Blob([b.buffer],{type:"audio/wav"}));
+}
+const chime=tone();
+function play(k){player.src=(k==="fajr"&&urls.f2)||urls.f1||chime;player.muted=false;player.currentTime=0;
+  return player.play().catch(()=>{$("astat").textContent="অডিও বাজানো যায়নি। বোতামটি আবার চাপুন বা অন্য ফাইল দিন।"})}
+$("arm").onclick=()=>{
+  armed=!armed;$("arm").textContent=armed?"আযান বন্ধ করুন":"আযান চালু করুন";
+  $("astat").textContent=armed?"আযান চালু আছে। অ্যাপটি খোলা রাখুন।":"আযান এখন বন্ধ।";
+  if(armed){player.src=chime;player.muted=true;player.play().then(()=>{player.pause();player.muted=false}).catch(()=>{})}else player.pause();
+};
+$("test").onclick=()=>play("dhuhr");$("stop").onclick=()=>player.pause();
+function db(fn){try{const q=indexedDB.open("namaz",1);q.onupgradeneeded=()=>q.result.createObjectStore("a");q.onsuccess=()=>fn(q.result.transaction("a","readwrite").objectStore("a"))}catch(e){}}
+for(const id of["f1","f2"]){
+  $(id).onchange=()=>{const f=$(id).files[0];if(!f)return;urls[id]=URL.createObjectURL(f);db(s=>s.put(f,id));$("astat").textContent="ফাইল যোগ হয়েছে: "+f.name};
+  db(s=>{const g=s.get(id);g.onsuccess=()=>{if(g.result&&!urls[id])urls[id]=URL.createObjectURL(g.result)}});
+}
+function check(t,m){ // fire once when a waqt begins; skip if more than 2 minutes late
+  if(last!==null&&armed)for(const k of five)if(on[k]!==false&&last<t[k]&&m>=t[k]&&m-t[k]<2){play(k);$("astat").textContent=names[k]+"-এর আযান হচ্ছে।"}
+  last=m;
+}
+$("tas").onclick=()=>{count++;$("tas").textContent=bn(count)};
+$("reset").onclick=()=>{count=0;$("tas").textContent=bn(0)};
+let count=0;
+
+// hijri calendar
+const HM=["মুহাররম","সফর","রবিউল আউয়াল","রবিউস সানি","জমাদিউল আউয়াল","জমাদিউস সানি","রজব","শাবান","রমজান","শাওয়াল","জিলকদ","জিলহজ"];
+const hf=new Intl.DateTimeFormat("en-US-u-ca-islamic-umalqura",{day:"numeric",month:"numeric",year:"numeric",timeZone:"UTC"});
+function hijri(ms){const o={};for(const p of hf.formatToParts(new Date(ms+(+$("adj").value)*864e5)))o[p.type]=parseInt(p.value,10);return{d:o.day,m:o.month,y:o.year}}
+const EV=[[1,1,"হিজরি নববর্ষ"],[1,10,"আশুরা"],[3,12,"ঈদে মিলাদুন্নবী"],[7,27,"শবে মেরাজ"],[8,15,"শবে বরাত"],[9,1,"রমজান শুরু"],[9,27,"শবে কদর (সম্ভাব্য)"],[10,1,"ঈদুল ফিতর"],[12,8,"হজ শুরু (মিনা)"],[12,9,"আরাফার দিন"],[12,10,"ঈদুল আজহা"]];
+const gfmt=new Intl.DateTimeFormat("bn-BD",{day:"numeric",month:"long",year:"numeric",timeZone:"UTC"});
+let hdrawn="";
+function calendar(){
+  const today=Math.floor((Date.now()+6*36e5)/864e5)*864e5,key=today+":"+$("adj").value;
+  if(key===hdrawn)return;hdrawn=key;
+  const h=hijri(today);$("hijri").textContent=`${bn(h.d)} ${HM[h.m-1]} ${bn(h.y)} হিজরি`;
+  const list=[];
+  for(let i=0;i<385&&list.length<EV.length;i++){const ms=today+i*864e5,x=hijri(ms),e=EV.find(v=>v[0]===x.m&&v[1]===x.d);if(e)list.push({n:e[2],ms,i})}
+  const row=e=>`<div class="row"><span>${e.n}<br><small class="note">${gfmt.format(e.ms)}</small></span><b>${e.i?bn(e.i)+" দিন বাকি":"আজ"}</b></div>`;
+  $("events").innerHTML=list.map(row).join("");$("soon").innerHTML=list.slice(0,3).map(row).join("");
+  $("months").innerHTML=HM.map((n,i)=>`<div class="row"><span>${bn(i+1)}. ${n}</span><small class="note">${i===h.m-1?"চলতি মাস":[0,6,10,11].includes(i)?"সম্মানিত মাস":""}</small></div>`).join("");
+}
+// lessons
+const ol=a=>"<ol>"+a.map(x=>"<li>"+x+"</li>").join("")+"</ol>",ul=a=>'<ul class="t">'+a.map(x=>"<li>"+x+"</li>").join("")+"</ul>";
+const sec=(t,b)=>`<details><summary>${t}</summary>${b}</details>`;
+const dua=(t,ar,m)=>`<div class="dua"><b>${t}</b><div class="ar" lang="ar">${ar}</div><div>${m}</div></div>`;
+$("v-learn").innerHTML=
+"<h3>পবিত্রতা</h3>"+
+sec("ওজুর ফরজ (৪টি)",ol(["মুখমণ্ডল ধোয়া","দুই হাত কনুইসহ ধোয়া","মাথার চার ভাগের এক ভাগ মাসেহ করা","দুই পা টাখনুসহ ধোয়া"]))+
+sec("ওজু করার নিয়ম",ol(["নিয়ত করে বিসমিল্লাহ বলুন","দুই হাত কবজি পর্যন্ত ৩ বার ধুন","৩ বার কুলি করুন","৩ বার নাকে পানি দিন","৩ বার মুখ ধুন","ডান ও বাম হাত কনুইসহ ৩ বার ধুন","মাথা ও কান মাসেহ করুন","ডান ও বাম পা টাখনুসহ ৩ বার ধুন"]))+
+sec("গোসল ও তায়াম্মুম","<p><b>গোসলের ফরজ:</b> গড়গড়াসহ কুলি (রোজা অবস্থায় গড়গড়া ছাড়া), নাকে পানি দেওয়া, পুরো শরীর ধোয়া।</p><p><b>তায়াম্মুমের ফরজ:</b> নিয়ত, পবিত্র মাটিতে হাত মেরে মুখ মাসেহ, আবার হাত মেরে দুই হাত কনুইসহ মাসেহ।</p>")+
+"<h3>নামাজ (হানাফি)</h3>"+
+sec("নামাজের আগের ৭ ফরজ",ol(["শরীর পাক","কাপড় পাক","জায়গা পাক","সতর ঢাকা","কিবলামুখী হওয়া","ওয়াক্ত হওয়া","নিয়ত করা"]))+
+sec("নামাজের ভেতরের ৬ ফরজ",ol(["তাকবিরে তাহরিমা","দাঁড়ানো (কিয়াম)","কিরাত পড়া","রুকু","দুই সিজদা","শেষ বৈঠক"]))+
+sec("কোন ওয়াক্তে কত রাকাত",ul(["ফজর: ২ সুন্নত, ২ ফরজ","যোহর: ৪ সুন্নত, ৪ ফরজ, ২ সুন্নত","আসর: ৪ সুন্নত (ঐচ্ছিক), ৪ ফরজ","মাগরিব: ৩ ফরজ, ২ সুন্নত","এশা: ৪ সুন্নত (ঐচ্ছিক), ৪ ফরজ, ২ সুন্নত, ৩ বিতর","জুমা: ৪ সুন্নত, ২ ফরজ, ৪ সুন্নত"]))+
+sec("দুই রাকাত নামাজের নিয়ম",ol(["কিবলামুখী হয়ে মনে নিয়ত করুন","আল্লাহু আকবার বলে হাত বাঁধুন","সানা, আউজুবিল্লাহ, বিসমিল্লাহ পড়ুন","সূরা ফাতিহা ও আরেকটি সূরা পড়ুন","রুকুতে গিয়ে ৩ বার 'সুবহানা রাব্বিয়াল আজিম'","'সামিআল্লাহু লিমান হামিদাহ' বলে দাঁড়ান, 'রাব্বানা লাকাল হামদ' বলুন","দুই সিজদায় ৩ বার করে 'সুবহানা রাব্বিয়াল আলা'","দ্বিতীয় রাকাত একইভাবে (সানা ছাড়া) পড়ুন","বৈঠকে তাশাহহুদ, দরুদ ও দোয়া মাসুরা পড়ুন","ডানে ও বামে সালাম ফিরান"]))+
+sec("নামাজ ভঙ্গের প্রধান কারণ",ul(["কথা বলা বা সালাম দেওয়া","কিছু খাওয়া বা পান করা","শব্দ করে হাসা","ওজু ভেঙে যাওয়া","কিবলা থেকে বুক ঘুরে যাওয়া","কোনো ফরজ ছুটে যাওয়া"]))+
+"<h3>দোয়া</h3>"+
+sec("দৈনন্দিন দোয়া",dua("ঘুমানোর আগে","اللَّهُمَّ بِاسْمِكَ أَمُوتُ وَأَحْيَا","হে আল্লাহ, আপনার নামেই আমি মরি ও বাঁচি।")+dua("ঘুম থেকে উঠে","الْحَمْدُ لِلَّهِ الَّذِي أَحْيَانَا بَعْدَ مَا أَمَاتَنَا وَإِلَيْهِ النُّشُورُ","সব প্রশংসা আল্লাহর, যিনি মৃত্যুর (ঘুমের) পর আমাদের জীবিত করলেন; তাঁর কাছেই ফিরে যেতে হবে।")+dua("খাওয়ার আগে","بِسْمِ اللَّهِ","আল্লাহর নামে।")+dua("খাওয়ার পরে","الْحَمْدُ لِلَّهِ الَّذِي أَطْعَمَنَا وَسَقَانَا وَجَعَلَنَا مُسْلِمِينَ","সব প্রশংসা আল্লাহর, যিনি আমাদের খাওয়ালেন, পান করালেন ও মুসলিম বানালেন।")+dua("ইফতারের পর","ذَهَبَ الظَّمَأُ وَابْتَلَّتِ الْعُرُوقُ وَثَبَتَ الْأَجْرُ إِنْ شَاءَ اللَّهُ","পিপাসা দূর হলো, শিরা সিক্ত হলো, আর ইনশাআল্লাহ সওয়াব নিশ্চিত হলো।"))+
+sec("কুরআনের দোয়া",dua("দুনিয়া ও আখিরাত (২:২০১)","رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ","হে আমাদের রব, দুনিয়া ও আখিরাতে কল্যাণ দিন এবং আগুনের শাস্তি থেকে বাঁচান।")+dua("পিতা-মাতার জন্য (১৭:২৪)","رَبِّ ارْحَمْهُمَا كَمَا رَبَّيَانِي صَغِيرًا","হে আমার রব, তাঁদের প্রতি দয়া করুন, যেমন তাঁরা শৈশবে আমাকে লালন করেছেন।")+dua("জ্ঞানের জন্য (২০:১১৪)","رَبِّ زِدْنِي عِلْمًا","হে আমার রব, আমার জ্ঞান বাড়িয়ে দিন।"))+
+"<h3>রোজা, হজ ও ইসলামের ভিত্তি</h3>"+
+sec("ইসলামের ৫ স্তম্ভ",ol(["কালিমা (ঈমানের সাক্ষ্য)","নামাজ","যাকাত","রোজা","হজ"]))+
+sec("ঈমানের ৬ বিষয়",ol(["আল্লাহ","ফেরেশতা","আসমানি কিতাব","নবী-রাসূল","আখিরাত","তাকদির"]))+
+sec("রোজার নিয়ম","<p>সুবহে সাদিক থেকে সূর্যাস্ত পর্যন্ত নিয়তসহ পানাহার ও দাম্পত্য মিলন থেকে বিরত থাকা।</p><p><b>ভঙ্গ হয়:</b> ইচ্ছা করে পানাহার বা মিলন, ইচ্ছা করে মুখ ভরে বমি।</p><p><b>ভঙ্গ হয় না:</b> ভুলে খেলে বা পান করলে।</p><p>অসুস্থ ও মুসাফিরের জন্য পরে কাজা করার সুযোগ আছে।</p>")+
+sec("হজের ফরজ ও ওয়াজিব (হানাফি)","<p><b>ফরজ:</b> ইহরাম, আরাফায় অবস্থান, তাওয়াফে জিয়ারত।</p><p><b>প্রধান ওয়াজিব:</b> মুজদালিফায় অবস্থান, সাফা-মারওয়া সাঈ, জামারায় কঙ্কর নিক্ষেপ, মাথা মুণ্ডন বা চুল ছাঁটা, বিদায়ী তাওয়াফ।</p>")+
+sec("হজের দিনগুলো",ul(["৮ জিলহজ: ইহরাম অবস্থায় মিনায় যাওয়া","৯ জিলহজ: আরাফায় অবস্থান, রাতে মুজদালিফা","১০ জিলহজ: বড় জামারায় কঙ্কর, কুরবানি, চুল কাটা, তাওয়াফে জিয়ারত (১২ তারিখ পর্যন্ত করা যায়)","১১-১২ জিলহজ: তিন জামারায় কঙ্কর","মক্কা ছাড়ার আগে: বিদায়ী তাওয়াফ"]))+
+sec("ওমরাহর নিয়ম",ol(["মিকাত থেকে ইহরাম ও তালবিয়া","কাবা শরিফ তাওয়াফ (৭ চক্কর)","সাফা-মারওয়া সাঈ (৭ বার)","মাথা মুণ্ডন বা চুল ছাঁটা"]));
+$("suras").innerHTML=`<h3>সূরা ও আয়াত</h3>`+[["১. আল-ফাতিহা", "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ ﴿١﴾ الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ ﴿٢﴾ الرَّحْمَٰنِ الرَّحِيمِ ﴿٣﴾ مَالِكِ يَوْمِ الدِّينِ ﴿٤﴾ إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ ﴿٥﴾ اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ ﴿٦﴾ صِرَاطَ الَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ وَلَا الضَّالِّينَ ﴿٧﴾", "সব প্রশংসা জগতসমূহের রব আল্লাহর, যিনি দয়াময়, পরম দয়ালু, বিচার দিনের মালিক। আমরা শুধু আপনারই ইবাদত করি, আপনারই সাহায্য চাই। আমাদের সরল পথ দেখান, তাদের পথ যাদের আপনি অনুগ্রহ করেছেন; তাদের নয় যারা গজবপ্রাপ্ত বা পথভ্রষ্ট।"], ["আয়াতুল কুরসি (২:২৫৫)", "اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۚ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ ۚ لَّهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ ۗ مَن ذَا الَّذِي يَشْفَعُ عِندَهُ إِلَّا بِإِذْنِهِ ۚ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ ۖ وَلَا يُحِيطُونَ بِشَيْءٍ مِّنْ عِلْمِهِ إِلَّا بِمَا شَاءَ ۚ وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ ۖ وَلَا يَئُودُهُ حِفْظُهُمَا ۚ وَهُوَ الْعَلِيُّ الْعَظِيمُ", "আল্লাহ, তিনি ছাড়া কোনো ইলাহ নেই; তিনি চিরঞ্জীব, সবকিছুর ধারক। তাঁকে তন্দ্রা বা ঘুম স্পর্শ করে না। আসমান ও জমিনের সবকিছু তাঁরই। তাঁর অনুমতি ছাড়া কে তাঁর কাছে সুপারিশ করবে? তাদের সামনে ও পেছনে যা আছে তিনি জানেন; তিনি যা চান তা ছাড়া তাঁর জ্ঞানের কিছুই তারা আয়ত্ত করতে পারে না। তাঁর কুরসি আসমান ও জমিন জুড়ে আছে, এ দুটির রক্ষণ তাঁকে ক্লান্ত করে না। তিনি সর্বোচ্চ, মহান।"], ["৯৭. আল-কদর", "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ<br>إِنَّا أَنزَلْنَاهُ فِي لَيْلَةِ الْقَدْرِ ﴿١﴾ وَمَا أَدْرَاكَ مَا لَيْلَةُ الْقَدْرِ ﴿٢﴾ لَيْلَةُ الْقَدْرِ خَيْرٌ مِّنْ أَلْفِ شَهْرٍ ﴿٣﴾ تَنَزَّلُ الْمَلَائِكَةُ وَالرُّوحُ فِيهَا بِإِذْنِ رَبِّهِم مِّن كُلِّ أَمْرٍ ﴿٤﴾ سَلَامٌ هِيَ حَتَّىٰ مَطْلَعِ الْفَجْرِ ﴿٥﴾", "আমি একে কদরের রাতে নাজিল করেছি। আপনি কি জানেন কদরের রাত কী? কদরের রাত হাজার মাসের চেয়ে উত্তম। সে রাতে ফেরেশতাগণ ও রূহ তাঁদের রবের অনুমতিতে সব বিষয় নিয়ে অবতরণ করেন। শান্তিময় সে রাত, ফজর হওয়া পর্যন্ত।"], ["১০৩. আল-আসর", "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ<br>وَالْعَصْرِ ﴿١﴾ إِنَّ الْإِنسَانَ لَفِي خُسْرٍ ﴿٢﴾ إِلَّا الَّذِينَ آمَنُوا وَعَمِلُوا الصَّالِحَاتِ وَتَوَاصَوْا بِالْحَقِّ وَتَوَاصَوْا بِالصَّبْرِ ﴿٣﴾", "সময়ের শপথ। মানুষ অবশ্যই ক্ষতির মধ্যে আছে; তবে তারা নয়, যারা ঈমান আনে, সৎকাজ করে এবং পরস্পরকে সত্য ও ধৈর্যের উপদেশ দেয়।"], ["১০৫. আল-ফীল", "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ<br>أَلَمْ تَرَ كَيْفَ فَعَلَ رَبُّكَ بِأَصْحَابِ الْفِيلِ ﴿١﴾ أَلَمْ يَجْعَلْ كَيْدَهُمْ فِي تَضْلِيلٍ ﴿٢﴾ وَأَرْسَلَ عَلَيْهِمْ طَيْرًا أَبَابِيلَ ﴿٣﴾ تَرْمِيهِم بِحِجَارَةٍ مِّن سِجِّيلٍ ﴿٤﴾ فَجَعَلَهُمْ كَعَصْفٍ مَّأْكُولٍ ﴿٥﴾", "আপনি কি দেখেননি আপনার রব হাতিওয়ালাদের সাথে কী করেছিলেন? তিনি কি তাদের চক্রান্ত ব্যর্থ করেননি? তিনি তাদের ওপর ঝাঁকে ঝাঁকে পাখি পাঠান, যারা পোড়ামাটির পাথর নিক্ষেপ করছিল। ফলে তিনি তাদের চিবানো ভুসির মতো করে দেন।"], ["১০৬. কুরাইশ", "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ<br>لِإِيلَافِ قُرَيْشٍ ﴿١﴾ إِيلَافِهِمْ رِحْلَةَ الشِّتَاءِ وَالصَّيْفِ ﴿٢﴾ فَلْيَعْبُدُوا رَبَّ هَٰذَا الْبَيْتِ ﴿٣﴾ الَّذِي أَطْعَمَهُم مِّن جُوعٍ وَآمَنَهُم مِّنْ خَوْفٍ ﴿٤﴾", "কুরাইশের অভ্যস্ততার কারণে, শীত ও গ্রীষ্মের সফরে তাদের অভ্যস্ততার কারণে, তারা যেন এই ঘরের রবের ইবাদত করে, যিনি তাদের ক্ষুধায় খাদ্য দিয়েছেন এবং ভয় থেকে নিরাপদ করেছেন।"], ["১০৭. আল-মাউন", "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ<br>أَرَأَيْتَ الَّذِي يُكَذِّبُ بِالدِّينِ ﴿١﴾ فَذَٰلِكَ الَّذِي يَدُعُّ الْيَتِيمَ ﴿٢﴾ وَلَا يَحُضُّ عَلَىٰ طَعَامِ الْمِسْكِينِ ﴿٣﴾ فَوَيْلٌ لِّلْمُصَلِّينَ ﴿٤﴾ الَّذِينَ هُمْ عَن صَلَاتِهِمْ سَاهُونَ ﴿٥﴾ الَّذِينَ هُمْ يُرَاءُونَ ﴿٦﴾ وَيَمْنَعُونَ الْمَاعُونَ ﴿٧﴾", "আপনি কি তাকে দেখেছেন, যে প্রতিদান দিবসকে অস্বীকার করে? সে-ই এতিমকে ধাক্কা দিয়ে তাড়ায় এবং মিসকিনকে খাবার দিতে উৎসাহ দেয় না। দুর্ভোগ সেই নামাজিদের, যারা নিজেদের নামাজে উদাসীন, যারা লোক দেখানোর জন্য করে এবং সামান্য জিনিস দিতেও অস্বীকার করে।"], ["১০৮. আল-কাউসার", "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ<br>إِنَّا أَعْطَيْنَاكَ الْكَوْثَرَ ﴿١﴾ فَصَلِّ لِرَبِّكَ وَانْحَرْ ﴿٢﴾ إِنَّ شَانِئَكَ هُوَ الْأَبْتَرُ ﴿٣﴾", "আমি আপনাকে কাউসার দান করেছি। অতএব আপনার রবের জন্য নামাজ পড়ুন ও কুরবানি করুন। আপনার শত্রুই শিকড়হীন।"], ["১০৯. আল-কাফিরুন", "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ<br>قُلْ يَا أَيُّهَا الْكَافِرُونَ ﴿١﴾ لَا أَعْبُدُ مَا تَعْبُدُونَ ﴿٢﴾ وَلَا أَنتُمْ عَابِدُونَ مَا أَعْبُدُ ﴿٣﴾ وَلَا أَنَا عَابِدٌ مَّا عَبَدتُّمْ ﴿٤﴾ وَلَا أَنتُمْ عَابِدُونَ مَا أَعْبُدُ ﴿٥﴾ لَكُمْ دِينُكُمْ وَلِيَ دِينِ ﴿٦﴾", "বলুন, হে কাফিরগণ, তোমরা যার ইবাদত কর আমি তার ইবাদত করি না, আমি যাঁর ইবাদত করি তোমরাও তাঁর ইবাদতকারী নও। তোমরা যার ইবাদত করেছ আমি তার ইবাদতকারী নই, আর তোমরাও তাঁর ইবাদতকারী নও যাঁর ইবাদত আমি করি। তোমাদের দ্বীন তোমাদের, আমার দ্বীন আমার।"], ["১১০. আন-নাসর", "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ<br>إِذَا جَاءَ نَصْرُ اللَّهِ وَالْفَتْحُ ﴿١﴾ وَرَأَيْتَ النَّاسَ يَدْخُلُونَ فِي دِينِ اللَّهِ أَفْوَاجًا ﴿٢﴾ فَسَبِّحْ بِحَمْدِ رَبِّكَ وَاسْتَغْفِرْهُ ۚ إِنَّهُ كَانَ تَوَّابًا ﴿٣﴾", "যখন আল্লাহর সাহায্য ও বিজয় আসবে এবং আপনি মানুষকে দলে দলে আল্লাহর দ্বীনে প্রবেশ করতে দেখবেন, তখন আপনার রবের প্রশংসাসহ তাসবিহ পড়ুন ও ক্ষমা চান। তিনি তাওবা কবুলকারী।"], ["১১১. আল-লাহাব", "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ<br>تَبَّتْ يَدَا أَبِي لَهَبٍ وَتَبَّ ﴿١﴾ مَا أَغْنَىٰ عَنْهُ مَالُهُ وَمَا كَسَبَ ﴿٢﴾ سَيَصْلَىٰ نَارًا ذَاتَ لَهَبٍ ﴿٣﴾ وَامْرَأَتُهُ حَمَّالَةَ الْحَطَبِ ﴿٤﴾ فِي جِيدِهَا حَبْلٌ مِّن مَّسَدٍ ﴿٥﴾", "ধ্বংস হোক আবু লাহাবের দুই হাত, ধ্বংস হোক সে নিজেও। তার সম্পদ ও উপার্জন কোনো কাজে আসেনি। সে শিখাযুক্ত আগুনে প্রবেশ করবে, তার স্ত্রীও, যে কাঠ বহন করে; তার গলায় থাকবে পাকানো রশি।"], ["১১২. আল-ইখলাস", "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ<br>قُلْ هُوَ اللَّهُ أَحَدٌ ﴿١﴾ اللَّهُ الصَّمَدُ ﴿٢﴾ لَمْ يَلِدْ وَلَمْ يُولَدْ ﴿٣﴾ وَلَمْ يَكُن لَّهُ كُفُوًا أَحَدٌ ﴿٤﴾", "বলুন, তিনি আল্লাহ, এক। আল্লাহ কারও মুখাপেক্ষী নন। তিনি কাউকে জন্ম দেননি, তাঁকেও জন্ম দেওয়া হয়নি। তাঁর সমকক্ষ কেউ নেই।"], ["১১৩. আল-ফালাক", "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ<br>قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ ﴿١﴾ مِن شَرِّ مَا خَلَقَ ﴿٢﴾ وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ ﴿٣﴾ وَمِن شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ ﴿٤﴾ وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ ﴿٥﴾", "বলুন, আমি আশ্রয় চাই ভোরের রবের কাছে, তাঁর সৃষ্টির অনিষ্ট থেকে, অন্ধকার রাতের অনিষ্ট থেকে, গিরায় ফুঁ দানকারীদের এবং হিংসুকের হিংসার অনিষ্ট থেকে।"], ["১১৪. আন-নাস", "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ<br>قُلْ أَعُوذُ بِرَبِّ النَّاسِ ﴿١﴾ مَلِكِ النَّاسِ ﴿٢﴾ إِلَٰهِ النَّاسِ ﴿٣﴾ مِن شَرِّ الْوَسْوَاسِ الْخَنَّاسِ ﴿٤﴾ الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ ﴿٥﴾ مِنَ الْجِنَّةِ وَالنَّاسِ ﴿٦﴾", "বলুন, আমি আশ্রয় চাই মানুষের রব, অধিপতি ও ইলাহের কাছে, আত্মগোপনকারী কুমন্ত্রণাদাতার অনিষ্ট থেকে, যে মানুষের অন্তরে কুমন্ত্রণা দেয়, সে জিন হোক বা মানুষ।"]].map(([n,a,m])=>sec(n,dua("",a,m))).join("");
+// recitation per surah
+const REF=["1","2/255","97","103","105","106","107","108","109","110","111","112","113","114"],rec=new Audio();let recBtn=null;
+const recStop=()=>{rec.pause();if(recBtn)recBtn.textContent="▶ শুনুন";recBtn=null};
+rec.onended=recStop;
+[...$("suras").querySelectorAll("details")].forEach((d,i)=>{
+  const key="s"+REF[i],box=document.createElement("div");box.style.paddingBottom="12px";
+  box.innerHTML=`<a class="ext" href="https://quran.com/${REF[i]}" target="_blank" rel="noopener">🔊 ক্বারীর তিলাওয়াত শুনুন (Quran.com)</a><p class="note">ইন্টারনেট ছাড়া অ্যাপেই শুনতে এই সূরার অডিও ফাইল যোগ করুন:</p><input type="file" accept="audio/*" aria-label="অডিও ফাইল"> <button class="btn" hidden>▶ শুনুন</button><p class="note" role="status"></p>`;
+  const [inp,btn,msg]=[box.querySelector("input"),box.querySelector("button"),box.querySelector("[role=status]")];let url;
+  const set=f=>{url=URL.createObjectURL(f);btn.hidden=false};
+  inp.onchange=()=>{const f=inp.files[0];if(!f)return;recStop();set(f);db(st=>st.put(f,key));msg.textContent="অডিও যোগ হয়েছে।"};
+  btn.onclick=()=>{if(recBtn===btn)return recStop();recStop();rec.src=url;recBtn=btn;btn.textContent="■ থামান";rec.play().catch(()=>{recStop();msg.textContent="এই ফাইলটি বাজানো যায়নি।"})};
+  db(st=>{const g=st.get(key);g.onsuccess=()=>{if(g.result&&!url)set(g.result)}});
+  d.append(box);
+});
+function zakat(){const v=i=>Math.max(0,+$("z"+i).value||0);if(!v(5))return;
+  const net=v(1)+v(2)+v(3)-v(4),nisab=612.36*v(5),money=n=>new Intl.NumberFormat("bn-BD",{maximumFractionDigits:0}).format(n)+" টাকা";
+  $("zout").innerHTML=`<b>${net>=nisab?"যাকাত: "+money(net*.025):"নিসাব পূর্ণ হয়নি"}</b><br><small class="note">নিসাব: ${money(nisab)}</small>`}
+for(let i=1;i<=5;i++)$("z"+i).oninput=zakat;
+try{const a=localStorage.getItem("adj");if(a!==null)$("adj").value=a}catch(e){}
+$("adj").onchange=()=>{try{localStorage.setItem("adj",$("adj").value)}catch(e){}calendar()};
+
+// quran pdf reader
+let doc=null,pg=1,zoom=1,job=null,lib=null;
+const PDF="https://cdn.jsdelivr.net/npm/pdfjs-dist@6.2.108/legacy/build/";
+async function loadLib(){if(!lib){await import(PDF+"pdf.worker.min.mjs");lib=await import(PDF+"pdf.min.mjs")}return lib}
+async function draw(){
+  if(!doc||$("v-quran").hidden)return;
+  pg=Math.min(Math.max(1,Math.round(pg)||1),doc.numPages);$("pno").value=pg;
+  try{localStorage.setItem("qpage",pg)}catch(e){}
+  if(job)job.cancel();
+  const p=await doc.getPage(pg),w=$("pwrap").clientWidth*zoom,v=p.getViewport({scale:w/p.getViewport({scale:1}).width}),r=Math.min(devicePixelRatio||1,2),c=$("page");
+  c.width=v.width*r;c.height=v.height*r;c.style.width=v.width+"px";
+  job=p.render({canvasContext:c.getContext("2d"),viewport:v,transform:[r,0,0,r,0,0]});
+  job.promise.catch(()=>{});
+}
+async function openPdf(blob,fresh){
+  $("pstat").textContent="খোলা হচ্ছে…";
+  try{const l=await loadLib();doc=await l.getDocument({data:await blob.arrayBuffer(),isEvalSupported:false}).promise;
+    pg=1;if(!fresh)try{pg=+localStorage.getItem("qpage")||1}catch(e){}
+    $("ptot").textContent=bn(doc.numPages);$("reader").hidden=false;$("pstat").textContent="";await draw();return true}
+  catch(e){$("pstat").textContent="PDF খোলা যায়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন বা অন্য ফাইল দিন।";return false}
+}
+$("pdf").onchange=async()=>{const f=$("pdf").files[0];if(f&&await openPdf(f,true))db(s=>s.put(f,"quran"))};
+$("prev").onclick=()=>{pg--;draw()};$("nxt").onclick=()=>{pg++;draw()};$("pno").onchange=()=>{pg=+$("pno").value;draw()};
+$("zoomin").onclick=()=>{zoom=Math.min(3,zoom+.25);draw()};$("zoomout").onclick=()=>{zoom=Math.max(1,zoom-.25);draw()};
+let asked=false;
+document.querySelector('[data-v="quran"]').addEventListener("click",()=>{
+  if(doc)return draw();if(asked)return;asked=true;
+  db(s=>{const g=s.get("quran");g.onsuccess=()=>{if(g.result&&!doc)openPdf(g.result)}})});
+function tick(){
+  const now=new Date(Date.now()+6*36e5),x=D[$("dist").value],sh=+$("asr").value;
+  const day=o=>{const a=new Date(now.getTime()+o*864e5);return times(a.getUTCFullYear(),a.getUTCMonth(),a.getUTCDate(),x.lat,x.lon,sh)};
+  const t=day(0),m=now.getUTCHours()*60+now.getUTCMinutes()+now.getUTCSeconds()/60;
+  const seq=[["isha",day(-1).isha-1440],...Object.keys(names).map(k=>[k,t[k]]),["fajr",day(1).fajr+1440]];
+  let i=0;while(seq[i+1][1]<=m)i++;
+  check(t,m);
+  const cur=seq[i][0],[nk,nt]=seq[i+1],left=Math.ceil((nt-m)*60);
+  const fri=now.getUTCDay()===5,label=k=>k==="dhuhr"&&fri?"জুমা":names[k];
+  $("now").textContent=cur==="rise"?"এখন কোনো ফরজ ওয়াক্ত নেই":"এখন "+label(cur)+"-এর ওয়াক্ত";
+  $("next").textContent="পরের ওয়াক্ত: "+label(nk)+", "+show(nt%1440);
+  $("count").textContent=bn([left/3600,left/60%60,left%60].map(v=>pad(Math.floor(v))).join(":"));
+  $("fill").style.width=(m-seq[i][1])/(nt-seq[i][1])*100+"%";
+  $("list").innerHTML=Object.keys(names).map(k=>`<li class="${k===cur&&k!=="rise"?"on":""} ${k==="rise"?"sun":""}"><span>${label(k)}</span><b>${show(t[k])}</b></li>`).join("");
+  calendar();
+  $("forbid").innerHTML=[["সূর্যোদয়",t.rise,t.rise+15],["দ্বিপ্রহর",t.dhuhr-7,t.dhuhr],["সূর্যাস্ত",t.maghrib-15,t.maghrib]].map(([n,a,b])=>`<div class="row"><span>${n}</span><b>${fmt(a)} – ${fmt(b)}</b></div>`).join("")+'<p class="note">সূর্যাস্তের সময় শুধু সেদিনের আসর আদায় করা যায়।</p>';
+  $("sehri").textContent=show(t.fajr);$("iftar").textContent=show(t.maghrib);
+  $("date").textContent=new Intl.DateTimeFormat("bn-BD",{weekday:"long",day:"numeric",month:"long",year:"numeric",timeZone:"Asia/Dhaka"}).format(new Date());
+}
+for(const id of["dist","asr"])$(id).onchange=()=>{try{localStorage.setItem("dist",D[$("dist").value].n);localStorage.setItem("asr",$("asr").value)}catch(e){}last=null;qibla();month();tick()};
+qibla();tick();setInterval(tick,1000);
+}
+</script></body></html>
